@@ -1,7 +1,7 @@
 # CSV Profiling Report
 
 - **Source:** `data/sample.csv`
-- **Generated:** `2025-12-16T15:34:55`
+- **Generated:** `2025-12-16T20:39:46`
 
 ## Summary
 - Rows: 4
