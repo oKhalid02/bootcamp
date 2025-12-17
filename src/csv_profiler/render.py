@@ -1,6 +1,8 @@
 from __future__ import annotations
 import json
 from pathlib import Path
+from datetime import datetime
+
 
 def write_json(report: dict, path: str | Path) -> None:
     path = Path(path)
@@ -72,3 +74,35 @@ def write_markdown(report: dict, path: str | Path) -> None:
         lines.append("")
 
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+def render_markdown(report: dict) -> str:
+    lines: list[str] = []
+
+    summary = report.get("summary", {})
+    rows = summary.get("rows", 0)
+    cols = summary.get("columns", 0)
+
+    lines.append(f"# CSV Profiling Report\n")
+    lines.append(f"Generated: {datetime.now().isoformat(timespec='seconds')}\n")
+
+    lines.append("## Summary\n")
+    lines.append(f"- Rows: **{rows}**")
+    lines.append(f"- Columns: **{cols}**\n")
+
+    lines.append("## Columns\n")
+    lines.append("| name | type | missing | missing_pct | unique |")
+    lines.append("|---|---:|---:|---:|---:|")
+    
+    columns = report.get("columns", {})
+    for name, data in columns.items():
+        missing = data.get("missing", 0)
+        pct = (missing / rows * 100) if rows > 0 else 0.0
+        
+        lines.append(
+            f"| {name} | {data.get('type')} | {missing} | {pct:.1f}% | {data.get('unique')} |"
+        )
+
+    lines.append("\n## Notes\n")
+    lines.append("- Missing values are: `''`, `na`, `n/a`, `null`, `none`, `nan` (case-insensitive)")
+
+    return "\n".join(lines)
